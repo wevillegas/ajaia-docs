@@ -1,7 +1,7 @@
-// Load server/.env when present; in production the env is set by the host.
-try {
-  process.loadEnvFile();
-} catch {}
+import fs from "node:fs";
+
+// Load .env only when it exists (local dev); on Render the env comes from the dashboard.
+if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
 import express, { type ErrorRequestHandler } from "express";
 import path from "node:path";
