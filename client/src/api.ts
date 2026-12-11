@@ -30,13 +30,14 @@ export const session = {
 
 export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = session.token;
+  const isForm = init.body instanceof FormData; // multipart: the browser sets the boundary header
   const res = await fetch(`/api${path}`, {
     method: init.method ?? "GET",
     headers: {
-      ...(init.body !== undefined && { "Content-Type": "application/json" }),
+      ...(init.body !== undefined && !isForm && { "Content-Type": "application/json" }),
       ...(token && { Authorization: `Bearer ${token}` }),
     },
-    body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    body: isForm ? (init.body as FormData) : init.body !== undefined ? JSON.stringify(init.body) : undefined,
     keepalive: init.method === "PATCH", // lets a final save finish while navigating away
   });
   // An expired/invalid session (not a failed login, which sends no token) logs out.

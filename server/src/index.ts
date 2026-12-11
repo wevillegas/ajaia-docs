@@ -9,6 +9,7 @@ import { ZodError } from "zod";
 import { HttpError } from "./lib";
 import { authRouter, usersRouter } from "./auth";
 import { documentsRouter } from "./documents";
+import { importRouter } from "./import";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -20,6 +21,7 @@ app.get("/api/health", (_req, res) => {
 });
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/documents", importRouter); // before documentsRouter so "/import" never reads as an :id
 app.use("/api/documents", documentsRouter);
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "Not found" });

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { AlertCircle, FileText, Plus, Trash2, Upload, Users } from "lucide-react";
+import { AlertCircle, FileText, Loader2, Plus, Trash2, Upload, Users } from "lucide-react";
 import { api, relativeTime, type Doc, type DocSummary } from "../api";
 import { Avatar, RoleBadge, btn } from "../ui";
 
@@ -11,6 +11,9 @@ export default function Dashboard() {
   const [lists, setLists] = useState<Lists | null>(null);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const load = () => api<Lists>("/documents").then(setLists, (e) => setError(e.message));
   useEffect(() => {
@@ -25,6 +28,23 @@ export default function Dashboard() {
     } catch (e) {
       setError((e as Error).message);
       setCreating(false);
+    }
+  }
+
+  async function importFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow picking the same file again after an error
+    if (!file) return;
+    setImporting(true);
+    setImportError("");
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const { document } = await api<{ document: Doc }>("/documents/import", { method: "POST", body });
+      navigate(`/documents/${document.id}`);
+    } catch (err) {
+      setImportError((err as Error).message);
+      setImporting(false);
     }
   }
 
@@ -43,15 +63,26 @@ export default function Dashboard() {
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-serif text-[34px] leading-none tracking-[-0.015em] text-ink">Documents</h1>
         <div className="flex gap-2">
-          <button disabled title="Coming soon" className={btn.secondary}>
-            <Upload aria-hidden size={15} strokeWidth={1.75} />
-            Import file
+          <input ref={fileInput} type="file" accept=".txt,.md,.docx" onChange={importFile} className="hidden" aria-hidden tabIndex={-1} />
+          <button onClick={() => fileInput.current?.click()} disabled={importing} aria-describedby="import-hint" className={btn.secondary}>
+            {importing ? <Loader2 aria-hidden size={15} strokeWidth={1.75} className="animate-spin" /> : <Upload aria-hidden size={15} strokeWidth={1.75} />}
+            {importing ? "Importing…" : "Import file"}
           </button>
           <button onClick={create} disabled={creating} className={btn.primary}>
             <Plus aria-hidden size={16} strokeWidth={2} />
             {creating ? "Creating…" : "New document"}
           </button>
         </div>
+        <p id="import-hint" className="-mt-2 w-full text-right text-xs text-faint">
+          {importError ? (
+            <span role="alert" className="inline-flex items-center gap-1.5 text-danger">
+              <AlertCircle aria-hidden size={13} strokeWidth={2} />
+              {importError}
+            </span>
+          ) : (
+            "Supported: .txt, .md, .docx · max 2 MB"
+          )}
+        </p>
       </div>
 
       {error && (

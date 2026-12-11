@@ -1,0 +1,8 @@
+Meeting notes
+
+This is a plain text file. Each block of text separated by a blank line becomes its own paragraph.
+
+Lines inside the same block
+are kept together with a line break.
+
+Special characters like <b>tags</b> & ampersands are shown as text, not as HTML.
