@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { EditorContent, useEditor, useEditorState, type Editor as TiptapEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit"; // v3 StarterKit already includes Underline
+import { ArrowLeft, Bold, Check, Eye, FileQuestion, Heading1, Heading2, Italic, List, ListOrdered, Loader2, Pilcrow, RotateCcw, Underline, UserPlus, type LucideIcon } from "lucide-react";
 import { api, ApiError, type Doc } from "../api";
+import { btn } from "../ui";
 import ShareModal from "./ShareModal";
 
 export default function EditorPage() {
@@ -22,14 +24,31 @@ export default function EditorPage() {
   if (error) {
     const notFound = error.status === 404;
     return (
-      <main className="mx-auto max-w-md px-6 py-24 text-center">
-        <h1 className="mb-2 text-2xl font-semibold text-gray-800">{notFound ? "Document not found" : "Something went wrong"}</h1>
-        <p className="mb-6 text-gray-600">{notFound ? "It may have been deleted, or you don't have access to it." : error.message}</p>
-        <Link to="/" className="text-blue-600 hover:underline">← Back to documents</Link>
+      <main className="mx-auto flex max-w-md flex-col items-center px-6 pt-28 pb-16 text-center">
+        <span className="mb-6 grid h-12 w-12 place-items-center rounded-full border border-line bg-surface text-faint">
+          <FileQuestion aria-hidden size={22} strokeWidth={1.5} />
+        </span>
+        <h1 className="font-serif text-[28px] leading-tight tracking-[-0.01em] text-ink">{notFound ? "Document not found" : "Something went wrong"}</h1>
+        <p className="mt-2 mb-8 text-[15px] text-balance text-muted">{notFound ? "It may have been deleted, or you don't have access to it." : error.message}</p>
+        <Link to="/" className={btn.secondary}>
+          <ArrowLeft aria-hidden size={15} strokeWidth={1.75} />
+          Back to documents
+        </Link>
       </main>
     );
   }
-  if (!doc) return <p className="py-24 text-center text-gray-500">Loading document…</p>;
+  if (!doc)
+    return (
+      <div role="status" className="px-3 py-8 sm:px-6 sm:py-12">
+        <span className="sr-only">Loading document…</span>
+        <div className="mx-auto min-h-[1056px] max-w-[816px] rounded-sm border border-line bg-surface px-6 py-10 shadow-sheet sm:px-12 md:p-[72px]">
+          <div className="h-8 w-1/2 animate-pulse rounded-sm bg-subtle" />
+          {[92, 100, 84, 96, 60].map((w, i) => (
+            <div key={i} className="mt-5 h-3.5 animate-pulse rounded-sm bg-subtle" style={{ width: `${w}%` }} />
+          ))}
+        </div>
+      </div>
+    );
   return <DocEditor key={doc.id} doc={doc} />;
 }
 
@@ -118,9 +137,11 @@ function DocEditor({ doc }: { doc: Doc }) {
 
   return (
     <div>
-      <div className="sticky top-[57px] z-10 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-2">
-          <Link to="/" className="text-sm text-gray-500 hover:text-gray-800" aria-label="Back to documents">←</Link>
+      <div className="sticky top-14 z-20 border-b border-line bg-surface">
+        <div className="mx-auto flex h-14 max-w-[864px] items-center gap-2 px-3 sm:gap-3 sm:px-6">
+          <Link to="/" className={btn.icon} aria-label="Back to documents">
+            <ArrowLeft aria-hidden size={17} strokeWidth={1.75} />
+          </Link>
           <input
             value={title}
             readOnly={!canEdit}
@@ -129,25 +150,33 @@ function DocEditor({ doc }: { doc: Doc }) {
             onChange={(e) => changeTitle(e.target.value)}
             onBlur={commitTitle}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            className="min-w-0 flex-1 rounded border border-transparent px-2 py-1 text-lg text-gray-800 hover:border-gray-300 focus:border-blue-500 focus:outline-none read-only:hover:border-transparent"
+            className="h-9 min-w-0 flex-1 truncate rounded-sm border border-transparent bg-transparent px-2 font-serif text-[20px] tracking-[-0.005em] text-ink transition-colors duration-150 hover:border-line focus-visible:border-accent read-only:cursor-default read-only:hover:border-transparent"
           />
-          {canEdit && <SaveStatus status={status} onRetry={flush} />}
-          {doc.role === "owner" && (
-            <button onClick={() => setSharing(true)} className="rounded bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
-              Share
-            </button>
-          )}
+          <div className="flex shrink-0 items-center gap-3">
+            {canEdit && <SaveStatus status={status} onRetry={flush} />}
+            {doc.role === "owner" && (
+              <button onClick={() => setSharing(true)} className={`${btn.primary} px-3 sm:px-4`}>
+                <UserPlus aria-hidden size={15} strokeWidth={1.75} />
+                Share
+              </button>
+            )}
+          </div>
         </div>
         {canEdit ? (
           editor && <Toolbar editor={editor} />
         ) : (
-          <p className="bg-amber-50 px-6 py-2 text-center text-sm text-amber-800">View only: {doc.owner.name} shared this document with you as a viewer.</p>
+          <p className="flex items-center justify-center gap-2 border-t border-line bg-canvas px-4 py-2 text-[13px] text-muted">
+            <Eye aria-hidden size={15} strokeWidth={1.75} className="shrink-0 text-faint" />
+            <span>
+              <span className="font-medium text-ink">View only</span> · {doc.owner.name} shared this document with you as a viewer.
+            </span>
+          </p>
         )}
       </div>
-      <main className="px-4 py-8">
-        <div className="mx-auto min-h-[1056px] max-w-[816px] bg-white px-16 py-14 shadow-sm ring-1 ring-gray-200">
+      <main className="px-3 py-8 sm:px-6 sm:py-12">
+        <article className="mx-auto min-h-[1056px] max-w-[816px] rounded-sm border border-line bg-surface px-6 py-10 shadow-sheet sm:px-12 md:p-[72px]">
           <EditorContent editor={editor} />
-        </div>
+        </article>
       </main>
       {sharing && <ShareModal docId={doc.id} onClose={() => setSharing(false)} />}
     </div>
@@ -158,14 +187,17 @@ function SaveStatus({ status, onRetry }: { status: Status; onRetry: () => void }
   if (status === "error")
     return (
       <span role="status">
-        <button onClick={onRetry} className="text-sm text-red-600 hover:underline">
+        <button onClick={onRetry} className="inline-flex h-8 items-center gap-1.5 rounded-sm px-2 text-[13px] font-medium text-danger transition-colors duration-150 hover:bg-danger-soft">
+          <RotateCcw aria-hidden size={14} strokeWidth={2} />
           Error – retry
         </button>
       </span>
     );
+  const saved = status === "saved";
   return (
-    <span role="status" className="whitespace-nowrap text-sm text-gray-500">
-      {status === "saved" ? "Saved" : "Saving…"}
+    <span role="status" className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-faint">
+      {saved ? <Check aria-hidden size={14} strokeWidth={2} /> : <Loader2 aria-hidden size={14} strokeWidth={2} className="animate-spin" />}
+      <span className="max-sm:sr-only">{saved ? "Saved" : "Saving…"}</span>
     </span>
   );
 }
@@ -185,31 +217,50 @@ function Toolbar({ editor }: { editor: TiptapEditor }) {
     }),
   });
   const c = () => editor.chain().focus();
-  const buttons: [string, string, boolean, () => void, string?][] = [
-    ["B", "Bold (Ctrl+B)", s.bold, () => c().toggleBold().run(), "font-bold"],
-    ["I", "Italic (Ctrl+I)", s.italic, () => c().toggleItalic().run(), "italic"],
-    ["U", "Underline (Ctrl+U)", s.underline, () => c().toggleUnderline().run(), "underline"],
-    ["H1", "Heading 1", s.h1, () => c().toggleHeading({ level: 1 }).run()],
-    ["H2", "Heading 2", s.h2, () => c().toggleHeading({ level: 2 }).run()],
-    ["¶", "Paragraph", s.paragraph, () => c().setParagraph().run()],
-    ["• List", "Bullet list", s.bullet, () => c().toggleBulletList().run()],
-    ["1. List", "Numbered list", s.ordered, () => c().toggleOrderedList().run()],
+  type Tool = { icon: LucideIcon; label: string; keys: string; active: boolean; run: () => void };
+  const groups: Tool[][] = [
+    [
+      { icon: Bold, label: "Bold", keys: "Ctrl+B", active: s.bold, run: () => c().toggleBold().run() },
+      { icon: Italic, label: "Italic", keys: "Ctrl+I", active: s.italic, run: () => c().toggleItalic().run() },
+      { icon: Underline, label: "Underline", keys: "Ctrl+U", active: s.underline, run: () => c().toggleUnderline().run() },
+    ],
+    [
+      { icon: Heading1, label: "Heading 1", keys: "Ctrl+Alt+1", active: s.h1, run: () => c().toggleHeading({ level: 1 }).run() },
+      { icon: Heading2, label: "Heading 2", keys: "Ctrl+Alt+2", active: s.h2, run: () => c().toggleHeading({ level: 2 }).run() },
+      { icon: Pilcrow, label: "Paragraph", keys: "Ctrl+Alt+0", active: s.paragraph, run: () => c().setParagraph().run() },
+    ],
+    [
+      { icon: List, label: "Bullet list", keys: "Ctrl+Shift+8", active: s.bullet, run: () => c().toggleBulletList().run() },
+      { icon: ListOrdered, label: "Numbered list", keys: "Ctrl+Shift+7", active: s.ordered, run: () => c().toggleOrderedList().run() },
+    ],
   ];
   return (
-    <div role="toolbar" aria-label="Formatting" className="mx-auto flex max-w-5xl flex-wrap gap-1 px-6 pb-2">
-      {buttons.map(([label, name, active, run, cls]) => (
-        <button
-          key={name}
-          type="button"
-          title={name}
-          aria-label={name}
-          aria-pressed={active}
-          onMouseDown={(e) => e.preventDefault()} // keep editor focus + selection
-          onClick={run}
-          className={`min-w-8 rounded px-2 py-1 text-sm ${cls ?? ""} ${active ? "bg-blue-100 text-blue-800" : "text-gray-700 hover:bg-gray-100"}`}
-        >
-          {label}
-        </button>
+    <div role="toolbar" aria-label="Formatting" className="mx-auto flex max-w-[864px] flex-wrap items-center gap-1 px-3 pb-2 sm:px-6">
+      {groups.map((group, gi) => (
+        <div key={gi} className="flex items-center gap-0.5">
+          {gi > 0 && <span aria-hidden className="mx-1.5 h-5 w-px bg-line" />}
+          {group.map(({ icon: Icon, label, keys, active, run }) => (
+            <span key={label} className="group/tip relative">
+              <button
+                type="button"
+                aria-label={label}
+                aria-keyshortcuts={keys.replace("Ctrl", "Control")}
+                aria-pressed={active}
+                onMouseDown={(e) => e.preventDefault()} // keep editor focus + selection
+                onClick={run}
+                className={`grid h-8 w-8 place-items-center rounded-sm transition-colors duration-150 ${active ? "bg-accent-soft text-accent" : "text-muted hover:bg-subtle hover:text-ink"}`}
+              >
+                <Icon aria-hidden size={17} strokeWidth={active ? 2.25 : 1.75} />
+              </button>
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute top-full left-1/2 z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-sm bg-ink px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-150 group-hover/tip:opacity-100 group-focus-within/tip:opacity-100"
+              >
+                {label} <span className="text-white/65">{keys}</span>
+              </span>
+            </span>
+          ))}
+        </div>
       ))}
     </div>
   );

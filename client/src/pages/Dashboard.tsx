@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { AlertCircle, FileText, Plus, Trash2, Upload, Users } from "lucide-react";
 import { api, relativeTime, type Doc, type DocSummary } from "../api";
+import { Avatar, RoleBadge, btn } from "../ui";
 
 type Lists = { owned: DocSummary[]; shared: DocSummary[] };
 
@@ -37,62 +39,138 @@ export default function Dashboard() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-8">
-      <div className="mb-8 flex gap-3">
-        <button onClick={create} disabled={creating} className="rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60">
-          {creating ? "Creating…" : "+ New document"}
-        </button>
-        <button disabled title="Coming soon" className="cursor-not-allowed rounded border border-gray-300 px-4 py-2 text-gray-400">
-          Import file
-        </button>
+    <main className="mx-auto max-w-5xl px-4 pt-10 pb-20 sm:px-8 sm:pt-14">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="font-serif text-[34px] leading-none tracking-[-0.015em] text-ink">Documents</h1>
+        <div className="flex gap-2">
+          <button disabled title="Coming soon" className={btn.secondary}>
+            <Upload aria-hidden size={15} strokeWidth={1.75} />
+            Import file
+          </button>
+          <button onClick={create} disabled={creating} className={btn.primary}>
+            <Plus aria-hidden size={16} strokeWidth={2} />
+            {creating ? "Creating…" : "New document"}
+          </button>
+        </div>
       </div>
-      {error && <p role="alert" className="mb-4 rounded bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
+
+      {error && (
+        <p role="alert" className="mb-8 flex items-center gap-2 rounded-sm bg-danger-soft px-3 py-2.5 text-sm text-danger">
+          <AlertCircle aria-hidden size={16} strokeWidth={1.75} />
+          {error}
+        </p>
+      )}
+
       {!lists ? (
-        !error && <p className="text-gray-500">Loading documents…</p>
+        !error && <ListSkeleton />
       ) : (
-        <>
-          <Section title="My documents" docs={lists.owned} empty="You have no documents yet. Create one to get started." onDelete={remove} />
-          <Section title="Shared with me" docs={lists.shared} empty="Nothing has been shared with you yet." />
-        </>
+        <div className="space-y-12">
+          <Section
+            title="My documents"
+            docs={lists.owned}
+            onDelete={remove}
+            empty={{ icon: FileText, title: "No documents yet", body: "Create your first document with New document. It saves as you type." }}
+          />
+          <Section
+            title="Shared with me"
+            docs={lists.shared}
+            empty={{ icon: Users, title: "Nothing shared with you", body: "When someone shares a document with you, it appears here." }}
+          />
+        </div>
       )}
     </main>
   );
 }
 
-function Section({ title, docs, empty, onDelete }: { title: string; docs: DocSummary[]; empty: string; onDelete?: (d: DocSummary) => void }) {
+const cols = "sm:grid sm:grid-cols-[minmax(0,1fr)_200px_120px_40px] sm:items-center sm:gap-4";
+
+function Section({
+  title,
+  docs,
+  empty,
+  onDelete,
+}: {
+  title: string;
+  docs: DocSummary[];
+  empty: { icon: typeof FileText; title: string; body: string };
+  onDelete?: (d: DocSummary) => void;
+}) {
+  const Icon = empty.icon;
   return (
-    <section className="mb-10">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">{title}</h2>
+    <section>
+      <h2 className="mb-3 flex items-baseline gap-2 text-sm font-semibold text-ink">
+        {title}
+        {docs.length > 0 && <span className="text-[13px] font-normal text-faint tabular-nums">{docs.length}</span>}
+      </h2>
       {docs.length === 0 ? (
-        <p className="rounded border border-dashed border-gray-300 bg-white px-4 py-6 text-center text-sm text-gray-500">{empty}</p>
+        <div className="flex flex-col items-center rounded-md border border-dashed border-line-strong px-6 py-12 text-center">
+          <span className="mb-4 grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-faint">
+            <Icon aria-hidden size={18} strokeWidth={1.5} />
+          </span>
+          <p className="text-[15px] font-medium text-ink">{empty.title}</p>
+          <p className="mt-1 max-w-sm text-sm text-balance text-muted">{empty.body}</p>
+        </div>
       ) : (
-        <ul className="divide-y divide-gray-200 rounded border border-gray-200 bg-white">
-          {docs.map((d) => (
-            <li key={d.id} className="flex items-center gap-4 px-4 py-3 hover:bg-gray-50">
-              <Link to={`/documents/${d.id}`} className="min-w-0 flex-1">
-                <p className="truncate font-medium text-gray-800">{d.title}</p>
-                <p className="text-xs text-gray-500">
-                  {d.role !== "owner" && `${d.owner.name} · `}Updated {relativeTime(d.updatedAt)}
-                </p>
-              </Link>
-              {d.role !== "owner" && <RoleBadge role={d.role} />}
-              {onDelete && (
-                <button onClick={() => onDelete(d)} aria-label={`Delete ${d.title}`} className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-red-50 hover:text-red-600">
-                  Delete
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-md border border-line bg-surface">
+          <div aria-hidden className={`hidden border-b border-line px-4 py-2.5 text-xs text-faint ${cols}`}>
+            <span>Title</span>
+            <span>Owner</span>
+            <span>Updated</span>
+            <span />
+          </div>
+          <ul className="divide-y divide-line">
+            {docs.map((d) => (
+              <li key={d.id} className={`group relative flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-canvas ${cols}`}>
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <FileText aria-hidden size={18} strokeWidth={1.5} className="shrink-0 text-faint" />
+                  <div className="min-w-0">
+                    {/* Stretched link: the whole row opens the document. */}
+                    <Link to={`/documents/${d.id}`} className="block truncate font-serif text-[17px] leading-snug text-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent">
+                      {d.title}
+                    </Link>
+                    <p className="mt-0.5 flex items-center gap-2 text-[13px] text-faint sm:hidden">
+                      {d.role === "owner" ? "You" : d.owner.name} · {relativeTime(d.updatedAt)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="hidden min-w-0 items-center gap-2 sm:flex">
+                    <Avatar name={d.owner.name} size="sm" />
+                    <span className="truncate text-sm text-muted">{d.role === "owner" ? "You" : d.owner.name}</span>
+                  </span>
+                  {d.role !== "owner" && <RoleBadge role={d.role} />}
+                </div>
+                <span className="hidden text-sm text-faint tabular-nums sm:block">{relativeTime(d.updatedAt)}</span>
+                <span className="relative z-10 flex justify-end">
+                  {onDelete && (
+                    <button
+                      onClick={() => onDelete(d)}
+                      aria-label={`Delete ${d.title}`}
+                      className={`${btn.icon} hover:bg-danger-soft hover:text-danger [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100`}
+                    >
+                      <Trash2 aria-hidden size={16} strokeWidth={1.75} />
+                    </button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );
 }
 
-export function RoleBadge({ role }: { role: "editor" | "viewer" }) {
+function ListSkeleton() {
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${role === "editor" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"}`}>
-      {role === "editor" ? "Editor" : "Viewer"}
-    </span>
+    <div role="status" className="overflow-hidden rounded-md border border-line bg-surface">
+      <span className="sr-only">Loading documents…</span>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="flex items-center gap-3 border-b border-line px-4 py-4 last:border-0">
+          <span className="h-[18px] w-[18px] animate-pulse rounded-sm bg-subtle" />
+          <span className="h-3.5 animate-pulse rounded-sm bg-subtle" style={{ width: `${40 - i * 8}%` }} />
+        </div>
+      ))}
+    </div>
   );
 }

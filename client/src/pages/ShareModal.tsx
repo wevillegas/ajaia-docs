@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AlertCircle, X } from "lucide-react";
 import { api, type Doc, type Share, type User } from "../api";
+import { Avatar, Select, btn } from "../ui";
 
 type ShareRole = Share["role"];
 
@@ -49,39 +51,58 @@ export default function ShareModal({ docId, onClose }: { docId: string; onClose:
       onClose={onClose}
       onClick={(e) => e.target === dialog.current && dialog.current.close()}
       aria-labelledby="share-title"
-      className="m-auto w-full max-w-lg rounded-lg p-0 shadow-xl backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-[480px] rounded-lg border border-line bg-surface p-0 text-ink shadow-modal backdrop:bg-ink/30"
     >
-      <div className="p-6">
-        <h2 id="share-title" className="mb-4 text-lg font-semibold text-gray-800">Share document</h2>
+      <div className="flex items-center justify-between border-b border-line py-4 pr-3 pl-6">
+        <h2 id="share-title" className="font-serif text-[22px] leading-tight tracking-[-0.01em]">Share document</h2>
+        <button onClick={() => dialog.current?.close()} aria-label="Close" className={btn.icon}>
+          <X aria-hidden size={17} strokeWidth={1.75} />
+        </button>
+      </div>
+
+      <div className="px-6 pt-5 pb-6">
         {!users ? (
-          <p className="text-sm text-gray-500">{error || "Loading…"}</p>
+          <p className="py-6 text-center text-sm text-muted">{error || "Loading…"}</p>
         ) : (
           <>
-            <form onSubmit={add} className="mb-6 flex gap-2">
-              <select aria-label="Person" value={selected} onChange={(e) => setSelected(e.target.value)} className="min-w-0 flex-1 rounded border border-gray-300 px-2 py-2 text-sm">
+            <form onSubmit={add} className="flex flex-wrap gap-2 sm:flex-nowrap">
+              <Select aria-label="Person" value={selected} onChange={(e) => setSelected(e.target.value)} className="min-w-0 basis-full sm:basis-auto sm:flex-1">
                 <option value="">{available.length ? "Choose a person…" : "Everyone already has access"}</option>
                 {available.map((u) => (
                   <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
                 ))}
-              </select>
+              </Select>
               <RoleSelect value={role} onChange={setRole} label="Role for new person" />
-              <button disabled={!selected || busy} className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">Share</button>
+              <button disabled={!selected || busy} className={`${btn.primary} flex-1 sm:flex-none`}>Share</button>
             </form>
-            {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}
-            <h3 className="mb-2 text-sm font-medium text-gray-700">People with access</h3>
+
+            {error && (
+              <p role="alert" className="mt-4 flex items-center gap-2 rounded-sm bg-danger-soft px-3 py-2 text-[13px] text-danger">
+                <AlertCircle aria-hidden size={15} strokeWidth={1.75} />
+                {error}
+              </p>
+            )}
+
+            <h3 className="mt-7 mb-1 text-[13px] font-medium text-muted">People with access</h3>
             {shares.length === 0 ? (
-              <p className="text-sm text-gray-500">Only you can see this document.</p>
+              <p className="py-3 text-sm text-faint">Only you can see this document.</p>
             ) : (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-line">
                 {shares.map((s) => (
-                  <li key={s.userId} className="flex items-center gap-3 py-2">
+                  <li key={s.userId} className="flex items-center gap-3 py-3">
+                    <Avatar name={s.user.name} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-gray-800">{s.user.name}</p>
-                      <p className="truncate text-xs text-gray-500">{s.user.email}</p>
+                      <p className="truncate text-sm font-medium text-ink">{s.user.name}</p>
+                      <p className="truncate text-[13px] text-muted">{s.user.email}</p>
                     </div>
                     <RoleSelect value={s.role} disabled={busy} label={`Role for ${s.user.name}`} onChange={(r) => run(() => share(s.user.email, r))} />
-                    <button disabled={busy} onClick={() => run(() => api(`/documents/${docId}/shares/${s.userId}`, { method: "DELETE" }))} className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50">
-                      Remove
+                    <button
+                      disabled={busy}
+                      aria-label={`Remove ${s.user.name}`}
+                      onClick={() => run(() => api(`/documents/${docId}/shares/${s.userId}`, { method: "DELETE" }))}
+                      className={`${btn.icon} hover:bg-danger-soft hover:text-danger`}
+                    >
+                      <X aria-hidden size={16} strokeWidth={1.75} />
                     </button>
                   </li>
                 ))}
@@ -89,9 +110,10 @@ export default function ShareModal({ docId, onClose }: { docId: string; onClose:
             )}
           </>
         )}
-        <div className="mt-6 text-right">
-          <button onClick={() => dialog.current?.close()} className="rounded px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Done</button>
-        </div>
+      </div>
+
+      <div className="flex justify-end border-t border-line bg-canvas px-6 py-3">
+        <button onClick={() => dialog.current?.close()} className={btn.secondary}>Done</button>
       </div>
     </dialog>
   );
@@ -99,9 +121,9 @@ export default function ShareModal({ docId, onClose }: { docId: string; onClose:
 
 function RoleSelect({ value, onChange, label, disabled }: { value: ShareRole; onChange: (r: ShareRole) => void; label: string; disabled?: boolean }) {
   return (
-    <select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as ShareRole)} className="rounded border border-gray-300 px-2 py-2 text-sm">
+    <Select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as ShareRole)} className="w-[108px] shrink-0">
       <option value="VIEWER">Viewer</option>
       <option value="EDITOR">Editor</option>
-    </select>
+    </Select>
   );
 }

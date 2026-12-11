@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Link, Navigate, Outlet, useNavigate } from "react-router";
+import { LogOut } from "lucide-react";
 import { api, session, type User } from "./api";
+import { Avatar, Wordmark, btn } from "./ui";
 
 type Auth = { user: User | null; login: (email: string, password: string) => Promise<void>; logout: () => void };
 const AuthContext = createContext<Auth>(null!);
@@ -30,17 +32,23 @@ export function ProtectedLayout() {
   const { user, logout } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-3">
-        <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-          <span className="grid h-7 w-7 place-items-center rounded bg-blue-600 text-sm text-white">A</span>
-          Ajaia Docs
-        </Link>
-        <div className="flex items-center gap-4 text-sm">
-          <span className="text-gray-700">{user.name}</span>
-          <button onClick={logout} className="rounded px-3 py-1.5 text-gray-600 hover:bg-gray-100">
-            Log out
-          </button>
+    <div className="min-h-screen bg-canvas">
+      <header className="sticky top-0 z-30 h-14 border-b border-line bg-surface">
+        <div className="flex h-full items-center justify-between px-4 sm:px-6">
+          <Link to="/" className="-mx-1 rounded-sm px-1 py-1" aria-label="Ajaia Docs, all documents">
+            <Wordmark />
+          </Link>
+          <div className="flex items-center gap-1 sm:gap-3">
+            <span className="flex items-center gap-2.5 text-sm text-ink">
+              <Avatar name={user.name} size="sm" />
+              <span className="hidden sm:inline">{user.name}</span>
+            </span>
+            <span aria-hidden className="hidden h-5 w-px bg-line sm:block" />
+            <button onClick={logout} className={btn.ghost}>
+              <LogOut aria-hidden size={15} strokeWidth={1.75} />
+              Log out
+            </button>
+          </div>
         </div>
       </header>
       <Outlet />
