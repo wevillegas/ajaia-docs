@@ -143,6 +143,14 @@ describe("access control", () => {
   });
 });
 
+describe("health check", () => {
+  it("reports the API and the database as up", async () => {
+    const res = await request(app).get("/api/health");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true, db: "up" });
+  });
+});
+
 describe("validation and authentication", () => {
   it("rejects an invalid body with 400 and a readable error", async () => {
     const longTitle = await api().post("/api/documents").set(auth("owner")).send({ title: "x".repeat(201) });

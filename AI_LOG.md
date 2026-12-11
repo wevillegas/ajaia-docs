@@ -40,3 +40,10 @@
 - Decisions/tradeoffs: One file run sequentially; 4 throwaway users (test-<run>-<role>@test.local) logged in through the API; afterAll deletes their shares, docs and users. Slow (~65s) because every query goes to remote Supabase.
 - Things I should verify: 13/13 pass; DB counts identical before/after (3 users, 3 docs, 2 shares). Breaking the viewer rule on purpose made its test fail (then reverted).
 - My review: Reviewed the tests: they cover the core business rule (owner/editor/viewer/no access) and run isolated against Supabase with their own users and full cleanup (verified DB counts unchanged). Asked for proof the tests catch regressions: disabling the viewer rule made exactly that test fail. Accepted the ~65s runtime for now; a local test DB would be the next improvement.
+
+## 6. Deploy-ready for Render (2026-12-11 21:15)
+- Prompt: Prepare a single free Render Web Service: PORT/0.0.0.0, migrate deploy, devDeps at build, Node 22, DB health check, local prod build.
+- Generated: index.ts listens on 0.0.0.0; /api/health runs SELECT 1 (503 if DB down) + test; server "db:deploy" (prisma migrate deploy); root engines node 22.x; lockfile synced.
+- Decisions/tradeoffs: Free plan has no pre-deploy hook, so migrate deploy runs in the Build Command (needs DB env vars at build time). Lockfile already has Linux native binaries (esbuild, rolldown, tailwind, tsc 7).
+- Things I should verify: Clean install+build on Node 22.19/npm 10 with NODE_ENV=production OK; prod server: health 200 (503 with bad DB), SPA routes, login; 14/14 tests on Node 22. Set env vars in Render before the first deploy.
+- My review: Checked the Render config: migrations run with "migrate deploy" in the build (free plan has no pre-deploy), devDependencies included for the build, Node pinned to 22.x, server binds to 0.0.0.0:$PORT, health check pings the DB. Accepted sharing one Supabase DB between local and production for this scope; documented as a tradeoff (separate DBs per environment in a real setup).

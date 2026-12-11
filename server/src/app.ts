@@ -2,7 +2,7 @@ import "./env";
 import express, { type ErrorRequestHandler } from "express";
 import path from "node:path";
 import { ZodError } from "zod";
-import { HttpError } from "./lib";
+import { HttpError, prisma } from "./lib";
 import { authRouter, usersRouter } from "./auth";
 import { documentsRouter } from "./documents";
 import { importRouter } from "./import";
@@ -11,8 +11,15 @@ export const app = express();
 
 app.use(express.json({ limit: "1mb" }));
 
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true });
+// Used by Render's health check: also proves the database is reachable.
+app.get("/api/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ ok: true, db: "up" });
+  } catch (err) {
+    console.error("Health check: database unreachable", err);
+    res.status(503).json({ ok: false, db: "down" });
+  }
 });
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
