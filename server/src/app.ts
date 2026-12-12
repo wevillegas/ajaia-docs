@@ -8,6 +8,8 @@ import { documentsRouter } from "./documents";
 import { importRouter } from "./import";
 
 export const app = express();
+// Render puts one proxy in front of the app: trust it so req.ip (used by the login rate limit) is the client's IP.
+app.set("trust proxy", 1);
 
 app.use(express.json({ limit: "1mb" }));
 

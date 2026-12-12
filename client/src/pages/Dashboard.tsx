@@ -62,21 +62,21 @@ export default function Dashboard() {
     <main className="mx-auto max-w-5xl px-4 pt-10 pb-20 sm:px-8 sm:pt-14">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-serif text-[34px] leading-none tracking-[-0.015em] text-ink">Documents</h1>
-        <div className="flex gap-2">
+        <div className="flex w-full gap-2 sm:w-auto">
           <input ref={fileInput} type="file" accept=".txt,.md,.docx" onChange={importFile} className="hidden" aria-hidden tabIndex={-1} />
-          <button onClick={() => fileInput.current?.click()} disabled={importing} aria-describedby="import-hint" className={btn.secondary}>
+          <button onClick={() => fileInput.current?.click()} disabled={importing} aria-describedby="import-hint" className={`${btn.secondary} flex-1 sm:flex-none`}>
             {importing ? <Loader2 aria-hidden size={15} strokeWidth={1.75} className="animate-spin" /> : <Upload aria-hidden size={15} strokeWidth={1.75} />}
             {importing ? "Importing…" : "Import file"}
           </button>
-          <button onClick={create} disabled={creating} className={btn.primary}>
+          <button onClick={create} disabled={creating} className={`${btn.primary} flex-1 sm:flex-none`}>
             <Plus aria-hidden size={16} strokeWidth={2} />
             {creating ? "Creating…" : "New document"}
           </button>
         </div>
-        <p id="import-hint" className="-mt-2 w-full text-right text-xs text-faint">
+        <p id="import-hint" className="-mt-2 w-full text-xs text-pretty text-faint sm:text-right">
           {importError ? (
-            <span role="alert" className="inline-flex items-center gap-1.5 text-danger">
-              <AlertCircle aria-hidden size={13} strokeWidth={2} />
+            <span role="alert" className="inline-flex items-start gap-1.5 text-left text-danger">
+              <AlertCircle aria-hidden size={13} strokeWidth={2} className="mt-px shrink-0" />
               {importError}
             </span>
           ) : (
@@ -87,7 +87,7 @@ export default function Dashboard() {
 
       {error && (
         <p role="alert" className="mb-8 flex items-center gap-2 rounded-sm bg-danger-soft px-3 py-2.5 text-sm text-danger">
-          <AlertCircle aria-hidden size={16} strokeWidth={1.75} />
+          <AlertCircle aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
           {error}
         </p>
       )}
@@ -151,7 +151,7 @@ function Section({
           </div>
           <ul className="divide-y divide-line">
             {docs.map((d) => (
-              <li key={d.id} className={`group relative flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-canvas ${cols}`}>
+              <li key={d.id} className={`group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-canvas sm:py-3.5 ${cols}`}>
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <FileText aria-hidden size={18} strokeWidth={1.5} className="shrink-0 text-faint" />
                   <div className="min-w-0">
@@ -159,12 +159,13 @@ function Section({
                     <Link to={`/documents/${d.id}`} className="block truncate font-serif text-[17px] leading-snug text-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent">
                       {d.title}
                     </Link>
-                    <p className="mt-0.5 flex items-center gap-2 text-[13px] text-faint sm:hidden">
-                      {d.role === "owner" ? "You" : d.owner.name} · {relativeTime(d.updatedAt)}
-                    </p>
                   </div>
                 </div>
-                <div className="flex min-w-0 items-center gap-2">
+                {/* Mobile: second line under the title (pl = icon + gap). sm+: the Owner column. */}
+                <div className="col-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pl-[30px] sm:col-auto sm:flex-nowrap sm:pl-0">
+                  <span className="min-w-0 truncate text-[13px] text-faint sm:hidden">
+                    {d.role === "owner" ? "You" : d.owner.name} · {relativeTime(d.updatedAt)}
+                  </span>
                   <span className="hidden min-w-0 items-center gap-2 sm:flex">
                     <Avatar name={d.owner.name} size="sm" />
                     <span className="truncate text-sm text-muted">{d.role === "owner" ? "You" : d.owner.name}</span>
@@ -172,7 +173,7 @@ function Section({
                   {d.role !== "owner" && <RoleBadge role={d.role} />}
                 </div>
                 <span className="hidden text-sm text-faint tabular-nums sm:block">{relativeTime(d.updatedAt)}</span>
-                <span className="relative z-10 flex justify-end">
+                <span className="relative z-10 col-start-2 row-span-2 row-start-1 flex justify-end sm:col-auto sm:row-auto">
                   {onDelete && (
                     <button
                       onClick={() => onDelete(d)}

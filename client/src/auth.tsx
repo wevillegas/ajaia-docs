@@ -34,19 +34,19 @@ export function ProtectedLayout() {
   return (
     <div className="min-h-screen bg-canvas">
       <header className="sticky top-0 z-30 h-14 border-b border-line bg-surface">
-        <div className="flex h-full items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="-mx-1 rounded-sm px-1 py-1" aria-label="Ajaia Docs, all documents">
+        <div className="flex h-full items-center justify-between gap-3 px-4 sm:px-6">
+          <Link to="/" className="-mx-1 inline-flex h-10 shrink-0 items-center rounded-sm px-1" aria-label="Ajaia Docs, all documents">
             <Wordmark />
           </Link>
-          <div className="flex items-center gap-1 sm:gap-3">
-            <span className="flex items-center gap-2.5 text-sm text-ink">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+            <span className="flex min-w-0 items-center gap-2.5 text-sm text-ink">
               <Avatar name={user.name} size="sm" />
-              <span className="hidden sm:inline">{user.name}</span>
+              <span className="max-w-[40vw] truncate sm:max-w-[16rem]">{user.name}</span>
             </span>
             <span aria-hidden className="hidden h-5 w-px bg-line sm:block" />
-            <button onClick={logout} className={btn.ghost}>
+            <button onClick={logout} className={`${btn.ghost} shrink-0 max-sm:w-10 max-sm:px-0`}>
               <LogOut aria-hidden size={15} strokeWidth={1.75} />
-              Log out
+              <span className="max-sm:sr-only">Log out</span>
             </button>
           </div>
         </div>

@@ -51,34 +51,34 @@ export default function ShareModal({ docId, onClose }: { docId: string; onClose:
       onClose={onClose}
       onClick={(e) => e.target === dialog.current && dialog.current.close()}
       aria-labelledby="share-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-[480px] rounded-lg border border-line bg-surface p-0 text-ink shadow-modal backdrop:bg-ink/30"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[480px] flex-col rounded-lg border border-line bg-surface p-0 text-ink shadow-modal backdrop:bg-ink/30 open:flex"
     >
-      <div className="flex items-center justify-between border-b border-line py-4 pr-3 pl-6">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-4 sm:py-4 sm:pl-6">
         <h2 id="share-title" className="font-serif text-[22px] leading-tight tracking-[-0.01em]">Share document</h2>
         <button onClick={() => dialog.current?.close()} aria-label="Close" className={btn.icon}>
           <X aria-hidden size={17} strokeWidth={1.75} />
         </button>
       </div>
 
-      <div className="px-6 pt-5 pb-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-6 sm:px-6">
         {!users ? (
           <p className="py-6 text-center text-sm text-muted">{error || "Loading…"}</p>
         ) : (
           <>
-            <form onSubmit={add} className="flex flex-wrap gap-2 sm:flex-nowrap">
-              <Select aria-label="Person" value={selected} onChange={(e) => setSelected(e.target.value)} className="min-w-0 basis-full sm:basis-auto sm:flex-1">
+            <form onSubmit={add} className="grid gap-2 sm:flex">
+              <Select aria-label="Person" value={selected} onChange={(e) => setSelected(e.target.value)} className="min-w-0 sm:flex-1">
                 <option value="">{available.length ? "Choose a person…" : "Everyone already has access"}</option>
                 {available.map((u) => (
                   <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
                 ))}
               </Select>
-              <RoleSelect value={role} onChange={setRole} label="Role for new person" />
-              <button disabled={!selected || busy} className={`${btn.primary} flex-1 sm:flex-none`}>Share</button>
+              <RoleSelect value={role} onChange={setRole} label="Role for new person" className="max-sm:w-full" />
+              <button disabled={!selected || busy} className={btn.primary}>Share</button>
             </form>
 
             {error && (
               <p role="alert" className="mt-4 flex items-center gap-2 rounded-sm bg-danger-soft px-3 py-2 text-[13px] text-danger">
-                <AlertCircle aria-hidden size={15} strokeWidth={1.75} />
+                <AlertCircle aria-hidden size={15} strokeWidth={1.75} className="shrink-0" />
                 {error}
               </p>
             )}
@@ -89,7 +89,7 @@ export default function ShareModal({ docId, onClose }: { docId: string; onClose:
             ) : (
               <ul className="divide-y divide-line">
                 {shares.map((s) => (
-                  <li key={s.userId} className="flex items-center gap-3 py-3">
+                  <li key={s.userId} className="flex items-center gap-2 py-3 sm:gap-3">
                     <Avatar name={s.user.name} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">{s.user.name}</p>
@@ -112,16 +112,16 @@ export default function ShareModal({ docId, onClose }: { docId: string; onClose:
         )}
       </div>
 
-      <div className="flex justify-end border-t border-line bg-canvas px-6 py-3">
-        <button onClick={() => dialog.current?.close()} className={btn.secondary}>Done</button>
+      <div className="flex shrink-0 justify-end border-t border-line bg-canvas px-4 py-3 sm:px-6">
+        <button onClick={() => dialog.current?.close()} className={`${btn.secondary} max-sm:w-full`}>Done</button>
       </div>
     </dialog>
   );
 }
 
-function RoleSelect({ value, onChange, label, disabled }: { value: ShareRole; onChange: (r: ShareRole) => void; label: string; disabled?: boolean }) {
+function RoleSelect({ value, onChange, label, disabled, className = "" }: { value: ShareRole; onChange: (r: ShareRole) => void; label: string; disabled?: boolean; className?: string }) {
   return (
-    <Select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as ShareRole)} className="w-[108px] shrink-0">
+    <Select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as ShareRole)} className={`w-[108px] shrink-0 ${className}`}>
       <option value="VIEWER">Viewer</option>
       <option value="EDITOR">Editor</option>
     </Select>

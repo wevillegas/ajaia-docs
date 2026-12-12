@@ -39,9 +39,9 @@ export default function EditorPage() {
   }
   if (!doc)
     return (
-      <div role="status" className="px-3 py-8 sm:px-6 sm:py-12">
+      <div role="status" className="sm:px-6 sm:py-12">
         <span className="sr-only">Loading document…</span>
-        <div className="mx-auto min-h-[1056px] max-w-[816px] rounded-sm border border-line bg-surface px-6 py-10 shadow-sheet sm:px-12 md:p-[72px]">
+        <div className="mx-auto max-w-[816px] border-line bg-surface max-sm:border-b sm:min-h-[1056px] sm:rounded-sm sm:border sm:shadow-sheet px-5 py-8 sm:px-12 sm:py-10 md:p-[72px] max-sm:min-h-[60vh]">
           <div className="h-8 w-1/2 animate-pulse rounded-sm bg-subtle" />
           {[92, 100, 84, 96, 60].map((w, i) => (
             <div key={i} className="mt-5 h-3.5 animate-pulse rounded-sm bg-subtle" style={{ width: `${w}%` }} />
@@ -150,14 +150,14 @@ function DocEditor({ doc }: { doc: Doc }) {
             onChange={(e) => changeTitle(e.target.value)}
             onBlur={commitTitle}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            className="h-9 min-w-0 flex-1 truncate rounded-sm border border-transparent bg-transparent px-2 font-serif text-[20px] tracking-[-0.005em] text-ink transition-colors duration-150 hover:border-line focus-visible:border-accent read-only:cursor-default read-only:hover:border-transparent"
+            className="h-9 min-w-0 flex-1 truncate rounded-sm border border-transparent max-sm:h-10 bg-transparent px-2 font-serif text-[20px] tracking-[-0.005em] text-ink transition-colors duration-150 hover:border-line focus-visible:border-accent read-only:cursor-default read-only:hover:border-transparent"
           />
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {canEdit && <SaveStatus status={status} onRetry={flush} />}
             {doc.role === "owner" && (
-              <button onClick={() => setSharing(true)} className={`${btn.primary} px-3 sm:px-4`}>
+              <button onClick={() => setSharing(true)} className={`${btn.primary} max-sm:w-10 max-sm:px-0`}>
                 <UserPlus aria-hidden size={15} strokeWidth={1.75} />
-                Share
+                <span className="max-sm:sr-only">Share</span>
               </button>
             )}
           </div>
@@ -165,16 +165,17 @@ function DocEditor({ doc }: { doc: Doc }) {
         {canEdit ? (
           editor && <Toolbar editor={editor} />
         ) : (
-          <p className="flex items-center justify-center gap-2 border-t border-line bg-canvas px-4 py-2 text-[13px] text-muted">
-            <Eye aria-hidden size={15} strokeWidth={1.75} className="shrink-0 text-faint" />
+          <p className="flex items-start justify-center gap-2 border-t border-line bg-canvas px-4 py-2 text-[13px] text-pretty text-muted sm:items-center">
+            <Eye aria-hidden size={15} strokeWidth={1.75} className="mt-0.5 shrink-0 text-faint sm:mt-0" />
             <span>
               <span className="font-medium text-ink">View only</span> · {doc.owner.name} shared this document with you as a viewer.
             </span>
           </p>
         )}
       </div>
-      <main className="px-3 py-8 sm:px-6 sm:py-12">
-        <article className="mx-auto min-h-[1056px] max-w-[816px] rounded-sm border border-line bg-surface px-6 py-10 shadow-sheet sm:px-12 md:p-[72px]">
+      {/* Mobile: the paper becomes the full-width page; sm+: a sheet on the canvas. */}
+      <main className="sm:px-6 sm:py-12">
+        <article className="mx-auto max-w-[816px] border-line bg-surface max-sm:border-b sm:min-h-[1056px] sm:rounded-sm sm:border sm:shadow-sheet px-5 py-8 sm:px-12 sm:py-10 md:p-[72px]">
           <EditorContent editor={editor} />
         </article>
       </main>
@@ -187,7 +188,7 @@ function SaveStatus({ status, onRetry }: { status: Status; onRetry: () => void }
   if (status === "error")
     return (
       <span role="status">
-        <button onClick={onRetry} className="inline-flex h-8 items-center gap-1.5 rounded-sm px-2 text-[13px] font-medium text-danger transition-colors duration-150 hover:bg-danger-soft">
+        <button onClick={onRetry} className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-sm px-2 text-[13px] max-sm:h-10 font-medium text-danger transition-colors duration-150 hover:bg-danger-soft">
           <RotateCcw aria-hidden size={14} strokeWidth={2} />
           Error – retry
         </button>
@@ -235,10 +236,10 @@ function Toolbar({ editor }: { editor: TiptapEditor }) {
     ],
   ];
   return (
-    <div role="toolbar" aria-label="Formatting" className="mx-auto flex max-w-[864px] flex-wrap items-center gap-1 px-3 pb-2 sm:px-6">
+    <div role="toolbar" aria-label="Formatting" className="mx-auto flex max-w-[864px] flex-wrap items-center gap-y-1 px-2 pb-2 sm:gap-1 sm:px-6">
       {groups.map((group, gi) => (
-        <div key={gi} className="flex items-center gap-0.5">
-          {gi > 0 && <span aria-hidden className="mx-1.5 h-5 w-px bg-line" />}
+        <div key={gi} className="flex shrink-0 items-center sm:gap-0.5">
+          {gi > 0 && <span aria-hidden className="mx-1 h-5 w-px bg-line max-[359px]:hidden sm:mx-1.5" />}
           {group.map(({ icon: Icon, label, keys, active, run }) => (
             <span key={label} className="group/tip relative">
               <button
@@ -248,13 +249,13 @@ function Toolbar({ editor }: { editor: TiptapEditor }) {
                 aria-pressed={active}
                 onMouseDown={(e) => e.preventDefault()} // keep editor focus + selection
                 onClick={run}
-                className={`grid h-8 w-8 place-items-center rounded-sm transition-colors duration-150 ${active ? "bg-accent-soft text-accent" : "text-muted hover:bg-subtle hover:text-ink"}`}
+                className={`grid h-8 w-8 place-items-center rounded-sm max-sm:h-10 max-sm:w-10 transition-colors duration-150 ${active ? "bg-accent-soft text-accent" : "text-muted hover:bg-subtle hover:text-ink"}`}
               >
                 <Icon aria-hidden size={17} strokeWidth={active ? 2.25 : 1.75} />
               </button>
               <span
                 role="tooltip"
-                className="pointer-events-none absolute top-full left-1/2 z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-sm bg-ink px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-150 group-hover/tip:opacity-100 group-focus-within/tip:opacity-100"
+                className="pointer-events-none invisible absolute top-full left-1/2 z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-sm bg-ink px-2 py-1 text-xs text-white opacity-0 transition-[opacity,visibility] duration-150 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100 max-sm:hidden"
               >
                 {label} <span className="text-white/65">{keys}</span>
               </span>

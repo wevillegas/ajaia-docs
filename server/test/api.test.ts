@@ -179,6 +179,16 @@ describe("validation and authentication", () => {
     expect(badToken.status).toBe(401);
   });
 
+  it("rate-limits login to 10 attempts per IP, then answers 429", async () => {
+    // A unique client IP (via X-Forwarded-For, trusted proxy) keeps this test independent of the other logins.
+    const attempt = () =>
+      request(app).post("/api/auth/login").set("X-Forwarded-For", `203.0.113.${Number.parseInt(run, 16) % 250}`).send({ email: users.owner.email, password: "wrong" });
+    for (let i = 0; i < 10; i++) expect((await attempt()).status).toBe(401);
+    const blocked = await attempt();
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error).toBe("Too many login attempts, try again later");
+  });
+
   it("rejects a wrong password with a generic message", async () => {
     const res = await api().post("/api/auth/login").send({ email: users.owner.email, password: "wrong" });
     expect(res.status).toBe(401);

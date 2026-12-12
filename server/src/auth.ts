@@ -1,6 +1,7 @@
 import { Router, type RequestHandler } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { prisma, HttpError } from "./lib";
 
@@ -38,9 +39,18 @@ const loginBody = z.object({
   password: z.string().min(1),
 });
 
+// Brute-force guard: 10 login attempts per IP per 15 minutes (in-memory, per instance).
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Too many login attempts, try again later" },
+});
+
 export const authRouter = Router();
 
-authRouter.post("/login", async (req, res) => {
+authRouter.post("/login", loginLimiter, async (req, res) => {
   const { email, password } = loginBody.parse(req.body);
   const user = await prisma.user.findUnique({ where: { email } });
   const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);

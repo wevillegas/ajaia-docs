@@ -47,3 +47,16 @@
 - Decisions/tradeoffs: Free plan has no pre-deploy hook, so migrate deploy runs in the Build Command (needs DB env vars at build time). Lockfile already has Linux native binaries (esbuild, rolldown, tailwind, tsc 7).
 - Things I should verify: Clean install+build on Node 22.19/npm 10 with NODE_ENV=production OK; prod server: health 200 (503 with bad DB), SPA routes, login; 14/14 tests on Node 22. Set env vars in Render before the first deploy.
 - My review: Checked the Render config: migrations run with "migrate deploy" in the build (free plan has no pre-deploy), devDependencies included for the build, Node pinned to 22.x, server binds to 0.0.0.0:$PORT, health check pings the DB. Accepted sharing one Supabase DB between local and production for this scope; documented as a tradeoff (separate DBs per environment in a real setup).
+
+## 6b. Responsive fixes (2026-12-11 21:25)
+- Prompt: Make every page work from 360px to desktop with no horizontal scroll, 40px touch targets, markup only; impeccable for the polish pass.
+- Generated: impeccable `adapt`: ui.tsx (40px controls below sm), index.css (body overflow-x clip safety net, doc overflow-wrap anywhere, mobile doc scale), auth.tsx (truncated name, icon-only logout), Dashboard (stacked rows, full-width actions), Editor (icon-only Share, toolbar fits one row at 360px and wraps below so no tool is ever hidden, full-width paper, tooltips hidden/invisible), ShareModal (max-h + internal scroll, stacked selects).
+- Decisions/tradeoffs: The only real overflow was the invisible toolbar tooltips (opacity 0 still in layout). Overflow is measured with the clip disabled so the safety net can't hide bugs.
+- Things I should verify: Playwright: scrollWidth <= innerWidth on 8 views x 360/390/768/1280, no <40px targets on mobile, modal fits 360x420; impeccable detect []. Screenshots in scratchpad/6b.
+- My review: Found the layout breaking on mobile while testing the live deploy (horizontal scroll, toolbar and rows overflowing). Asked for real overflow fixes instead of just hiding overflow-x globally. Verified on my phone and at 360/390/768px that there is no horizontal scroll, the toolbar scrolls inside itself and titles truncate. No behavior changes in the diff.
+## 7. Final touches and submission docs (2026-12-11 21:50)
+- Prompt: Add login rate limiting (+ trust proxy, + test), then write README, ARCHITECTURE, AI_WORKFLOW, SUBMISSION and VIDEO_URL for reviewers.
+- Generated: express-rate-limit on POST /api/auth/login (10/15 min/IP, JSON 429), app.set("trust proxy", 1), 1 new test (15/15 pass); README.md, ARCHITECTURE.md, AI_WORKFLOW.md (from this log, [TODO: confirm] where unsure), SUBMISSION.md, VIDEO_URL.txt; docs/screenshots/ (6 PNGs, desktop + mobile).
+- Decisions/tradeoffs: Limiter counts every attempt and is in-memory per instance. The test uses its own X-Forwarded-For IP so other logins don't affect it (also proves trust proxy works).
+- Things I should verify: Read the docs for accuracy, resolve the [TODO: confirm] in AI_WORKFLOW.md (toolbar wrap vs your 6b review line), paste the Loom link. Live /api/health returned 200.
+- My review: _TODO_

@@ -36,6 +36,11 @@
     text-rendering: optimizeLegibility;
     scrollbar-color: var(--color-line-strong) transparent;
   }
+  /* Safety net only: the components themselves are built not to overflow.
+     clip (not hidden) so position: sticky keeps working. */
+  body {
+    overflow-x: clip;
+  }
   ::selection {
     background: #d6e0ee;
     color: var(--color-ink);
@@ -73,6 +78,11 @@
   color: var(--color-ink);
   caret-color: var(--color-accent);
   font-optical-sizing: auto;
+  overflow-wrap: anywhere; /* long words and URLs wrap instead of widening the page */
+}
+@media (max-width: 639px) {
+  .doc-content { min-height: 60vh; font-size: 1.0625rem; }
+  .doc-content h1 { font-size: 1.875em; }
 }
 .doc-content > * + * { margin-top: 0.85em; }
 .doc-content h1 { font-size: 2.125em; font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
