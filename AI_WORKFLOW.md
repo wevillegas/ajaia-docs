@@ -23,7 +23,7 @@ This summary is based on [AI_LOG.md](AI_LOG.md), which records every step with w
 - **Render crash:** I caught that `process.loadEnvFile()` would crash on Render, where there is no `.env` file, and had it made conditional.
 - **Test expectation:** in the step 2 API checks, one failure was a wrong expectation, not a bug: an editor removing a share must get 403, not 404. I agreed to fix the test.
 - **Responsive approach:** when I tested the live deploy on mobile, the layout overflowed. I asked for real fixes to the overflowing elements instead of just hiding `overflow-x` globally.
-- **Toolbar wrapping:** I asked for the toolbar to wrap instead of scrolling, so the numbered-list button is never cut off on narrow screens. [TODO: confirm. My 6b review line still says "the toolbar scrolls inside itself".]
+- **Toolbar wrapping:** I asked for the toolbar to wrap instead of scrolling, so the numbered-list button is never cut off on narrow screens. [TODO: confirm. My 6b review line still says "the toolbar wraps into two rows so no button gets cut off".]
 - **Deferred items:** I deferred login rate limiting at first and documented it as a limitation. It was added in step 7.
 - **Accepted with tradeoffs:** I accepted the Prisma 6 pin (v7 drops `directUrl`) and kept native `<dialog>` and `confirm()` for speed. I also accepted one shared database for local and production, documented as a tradeoff.
 
