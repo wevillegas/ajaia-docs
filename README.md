@@ -7,7 +7,7 @@ A lightweight collaborative document editor (a "Google Docs lite"). You sign in,
 
 ![Editor](docs/screenshots/03-editor.png)
 
-More screenshots (desktop and mobile) are in [`docs/screenshots/`](docs/screenshots/).
+More screenshots (dashboard, Share modal, Bob's view-only editor, mobile) are in [`docs/screenshots/`](docs/screenshots/).
 
 ## Demo accounts
 
@@ -17,7 +17,7 @@ More screenshots (desktop and mobile) are in [`docs/screenshots/`](docs/screensh
 | Bob   | `bob@demo.com`   | `demo1234` | Viewer (read-only)            |
 | Carol | `carol@demo.com` | `demo1234` | Editor (can edit, can't share)|
 
-The login page has one-click buttons for each account.
+The login page has one-click buttons for each account. A demo document, **Q1 Product Roadmap**, is owned by Alice and already shared with Bob (viewer) and Carol (editor).
 
 ### Suggested 2-minute review path
 1. **Alice:** click **New document**, type a title, and use bold, italic, underline, H1/H2 and both list types. "Saved" appears after about 1 second, and reloading keeps the formatting.

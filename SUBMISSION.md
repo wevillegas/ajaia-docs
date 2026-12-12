@@ -8,7 +8,7 @@
   - [`client/`](client/): React + TipTap SPA
   - [`server/`](server/): Express API, Prisma schema and migrations, seed, tests (`server/test/`)
 - [ ] **Sample import files:** [`samples/`](samples/) (`sample.md`, `sample.txt`, `sample.docx`)
-- [ ] **Screenshots:** [`docs/screenshots/`](docs/screenshots/) (login, dashboard, editor, share modal, mobile dashboard and editor)
+- [ ] **Screenshots:** [`docs/screenshots/`](docs/screenshots/) (login, dashboard, editor, Share modal, Bob's view-only editor, mobile dashboard and editor)
 - [ ] **Docs:**
   - [`README.md`](README.md): setup, review path, features, limitations
   - [`ARCHITECTURE.md`](ARCHITECTURE.md): design and tradeoffs
